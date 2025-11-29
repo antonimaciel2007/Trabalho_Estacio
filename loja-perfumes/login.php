@@ -1,0 +1,136 @@
+<?php
+require "db.php";
+session_start();
+
+$msg = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $email = trim($_POST["email"]);
+    $senha = $_POST["senha"];
+
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE email = :e");
+    $stmt->execute([":e"=>$email]);
+    $user = $stmt->fetch();
+
+    if ($user && password_verify($senha, $user["senha_hash"])) {
+        $_SESSION["usuario_id"] = $user["id"];
+        $_SESSION["usuario_nome"] = $user["nome"];
+        // redireciona para home
+        header("Location: home.php");
+        exit;
+    } else {
+        $msg = "Email ou senha incorretos!";
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login - NOIR</title>
+<link rel="stylesheet" href="CSS/style.css">
+<style>
+   
+    .login-box, .cadastro-box {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: url('imagens/fundo.jpg') center/cover no-repeat fixed;
+    }
+
+    
+    .login-card, .cadastro-card {
+        background: rgba(0,0,0,0.75);
+        padding: 40px 30px; 
+        border-radius: 12px;
+        width: 420px;
+        max-width: 90%;        
+        color: white;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+        box-sizing: border-box; 
+    }
+
+    .login-card h1, .cadastro-card h1 {
+        text-align: center;
+        margin: 0 0 20px 0;
+        font-size: 28px;
+    }
+
+    .login-card p.msg, .cadastro-card p.msg {
+        color: #ffb3b3;
+        text-align: center;
+        margin-bottom: 12px;
+    }
+
+    
+    .login-card input,
+    .cadastro-card input,
+    .login-card button,
+    .cadastro-card button {
+        width: 100%;
+        padding: 12px 16px;
+        margin: 8px 0;
+        border-radius: 8px;
+        border: none;
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+
+    .login-card input,
+    .cadastro-card input {
+        background: #1a1a1a;
+        color: #fff;
+    }
+
+    .login-card button,
+    .cadastro-card button {
+        background: #3b82f6;
+        color: #fff;
+        cursor: pointer;
+        margin-top: 15px;
+        font-weight: bold;
+    }
+
+    
+    .cadastro-card button {
+        background: #d4af37;
+    }
+
+    .login-card .links,
+    .cadastro-card .links {
+        text-align: center;
+        margin-top: 15px;
+        font-size: 14px;
+    }
+
+    .login-card .links a,
+    .cadastro-card .links a {
+        color: #d4af37;
+        text-decoration: none;
+        margin: 0 10px;
+    }
+</style>
+</head>
+<body>
+
+<div class="login-box">
+  <div class="login-card">
+    <h1>ɴᴏɪʀ</h1>
+    <p class="msg"><?php echo htmlspecialchars($msg); ?></p>
+
+    <form method="post" action="login.php">
+      <input type="email" name="email" placeholder="E-mail" required>
+      <input type="password" name="senha" placeholder="Senha" required>
+      <button type="submit">Entrar</button>
+    </form>
+
+    <div class="links">
+      <a href="index.php">Voltar</a> · <a href="cadastro.php">Criar conta</a>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
